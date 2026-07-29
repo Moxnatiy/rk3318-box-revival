@@ -17,7 +17,7 @@ Mainline Linux drives it as a generic `rk3318-box` (closest vendor DT:
 | eMMC | Samsung **58.2 GiB** (59640 MB) → `/dev/mmcblk2` |
 | GPU | Mali-450 MP2 → `lima` (GLES 2.0) |
 | VPU | `rkvdec` (H.264/HEVC/VP9) + `hantro` (VP8/MPEG-2); `RGA` 2D engine; `IEP` |
-| Wi-Fi/BT | Broadcom (`brcmfmac`), AP6255-class module, 2.4 GHz |
+| Wi-Fi/BT | **AP6330** module (Broadcom BCM4330, `brcmfmac`), 2.4 GHz |
 | Ethernet | integrated PHY (`rk_gmac`) |
 | Debug UART | ttyS2, pads on the PCB, **1500000 baud** |
 
@@ -66,50 +66,67 @@ it is where the **factory CPU OPP table (up to 1.296 GHz @ 1.35 V)** came from.
 ---
 
 <a name="залізо-та-стоковий-android-довідка"></a>
-# Залізо та стоковий Android (довідка)
+# Залізо і заводський Android (довідка)
 
 ## Приставка: «N5NOVA»
 
-Типова китайська Android-приставка під маркою **N5NOVA**. Як і більшість «RK3318»-боксів,
-насправді це **кристал класу RK3328** — BootROM рапортує себе як **`RK322H`, `ChipType 0x11`**.
-Mainline Linux працює з нею як із загальним `rk3318-box` (найближчий вендорний DT —
-`rk3328-box-liantong-avb`; сумісний фолбек `rk3318-evb`).
+Типова китайська Android-приставка, що продавалась як **N5NOVA**. Як і більшість
+«RK3318»-приставок, насправді вона зібрана на **кристалі класу RK3328** — BootROM
+називає його **`RK322H`, `ChipType 0x11`**. Mainline Linux бачить її як загальний
+`rk3318-box` (найближче вендорне дерево пристроїв — `rk3328-box-liantong-avb`,
+запасний варіант сумісності — `rk3318-evb`).
 
 | Компонент | Деталі |
 |-----------|--------|
-| SoC | Rockchip RK3318/RK3328 — quad Cortex-A53, Mali-450 MP2 |
-| RAM | **4 ГБ DDR3**, 32-бітна шина, single rank, **Samsung `K4B4G0446`** (DDR3-1600) |
-| DDR VTT | **Richtek RT9045** — регулятор термінації (точка відмови, див. README §5) |
+| SoC | Rockchip RK3318/RK3328 — чотири ядра Cortex-A53, Mali-450 MP2 |
+| Памʼять | **4 ГБ DDR3**, 32-бітна шина, один ранк, **Samsung `K4B4G0446`** (розраховані на DDR3-1600) |
+| VTT памʼяті | **Richtek RT9045** — стабілізатор термінації (саме він і відмовив, див. README, розділ 5) |
 | eMMC | Samsung **58.2 ГіБ** → `/dev/mmcblk2` |
-| GPU | Mali-450 MP2 → `lima` (GLES 2.0) |
-| VPU | `rkvdec` (H.264/HEVC/VP9) + `hantro` (VP8/MPEG-2); `RGA` 2D; `IEP` |
-| Wi-Fi/BT | Broadcom (`brcmfmac`), модуль класу AP6255, 2.4 ГГц |
-| Ethernet | інтегрований PHY (`rk_gmac`) |
-| Debug UART | ttyS2, площадки на платі, **1500000 бод** |
+| GPU | Mali-450 MP2 → драйвер `lima` (GLES 2.0) |
+| VPU | `rkvdec` (H.264/HEVC/VP9) + `hantro` (VP8/MPEG-2); 2D-рушій `RGA`; `IEP` |
+| Wi-Fi/BT | модуль **AP6330** (Broadcom BCM4330, драйвер `brcmfmac`), 2.4 ГГц |
+| Ethernet | вбудований PHY (`rk_gmac`) |
+| Налагоджувальний UART | ttyS2, контактні площадки на платі, швидкість **1500000** |
 
-## Стоковий Android — що там було
+## Заводський Android — що на ньому було
 
-Приставка йшла з Android на **вендорному U-Boot 2017.09**. Стоковий Android відпрацював лише
-кілька коротких завантажень до перепрошивки — тож, оглядаючись, **стабільність стоку так і не
-була доведена**. Це важливо: несправний RT9045 майже напевно вже деградував, але консервативні
-333 МГц DDR / низькі частоти Android навантажували його значно менше за десктоп Linux, тому все
-*виглядало* нормально.
+Приставка продавалась з Android на **вендорному U-Boot 2017.09**. До перепрошивки заводський
+Android попрацював лише кілька коротких сеансів — тож, чесно кажучи, **його стабільність ніхто
+так і не перевірив**. І це важливо: RT9045 майже напевно вже деградував, але обережні 333 МГц
+памʼяті та низькі частоти Android навантажували його значно менше, ніж робочий стіл Linux, —
+тому все *здавалося* справним.
 
-**Стокова прошивка була достатньо відкритою, щоб зняти повний бекап без випоювання eMMC:**
-`su` не давав shell, але збірка мала `ro.debuggable=1` і `ro.adb.secure=0`, тож:
+**Заводська прошивка виявилась достатньо відкритою, щоб зняти повну резервну копію без
+випаювання eMMC:** `su` не пускав у shell, але в збірці стояли `ro.debuggable=1` і
+`ro.adb.secure=0`, тож:
 
 ```sh
-rkdeveloptool rd                 # повернути бокс в Android
+rkdeveloptool rd                 # повернути приставку в Android
 adb root                         # повний root (завдяки ro.debuggable)
-adb exec-out "dd if=/dev/block/by-name/uboot" > uboot.img   # і так по кожному розділу
+adb exec-out "dd if=/dev/block/by-name/uboot" > uboot.img   # і так з кожним розділом
 ```
 
-Чому не читати через Maskrom? Шлях Maskrom `db`+`rl` на macOS повертає лише **перші 16 МБ**
-(далі 0xCC); повне читання потребує справжнього Loader-режиму (PID `0x330c`), який на macOS-USB
-не завершується. **adb-root був надійним способом повного бекапу.** `/sys/firmware/fdt` дає
-живий runtime device tree.
+Чому не читати через Maskrom? Читання через Maskrom (`db`+`rl`) на macOS повертає лише
+**перші 16 МБ** (далі йде заповнювач 0xCC); для повного читання потрібен справжній
+Loader-режим (PID `0x330c`), який через USB на macOS так і не запрацював. **Надійним шляхом
+повної резервної копії виявився саме adb з root.** А `/sys/firmware/fdt` віддає дерево
+пристроїв прямо з працюючої системи.
 
-**Нюанс:** розділи `dtb` і `resource` — **порожні**: вендорний U-Boot вантажить FDT із самого
-Android-образу `boot` (вбудований dtb), а не з розділу `dtb`. Витягнутий стоковий device tree —
-[`../dtb/stock-android-boot_kernel.dts`](../dtb/stock-android-boot_kernel.dts); саме звідти взято
-**заводську таблицю OPP процесора (до 1.296 ГГц @ 1.35 В)**.
+### Заводська таблиця розділів (GPT, сектори LBA)
+| Розділ | Початок (сектор) |
+|--------|------------------|
+| uboot | 16384 |
+| trust | 24576 |
+| misc | 32768 |
+| baseparameter | 40960 |
+| resource | 43008 |
+| kernel | 75776 |
+| dtb | 141312 |
+| dtbo | 149504 |
+| boot | 192512 |
+
+**Цікава деталь:** розділи `dtb` і `resource` — **порожні**. U-Boot цього виробника бере
+дерево пристроїв зсередини Android-образу `boot` (там воно вбудоване), а не з розділу `dtb`.
+Витягнуте чисте заводське дерево лежить у
+[`../dtb/stock-android-boot_kernel.dts`](../dtb/stock-android-boot_kernel.dts) — саме з нього
+взята **заводська таблиця частот процесора (до 1.296 ГГц при 1.35 В)**.
