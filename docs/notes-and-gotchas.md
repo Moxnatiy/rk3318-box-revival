@@ -65,10 +65,35 @@ time-to-crash (regulator thermal shutdown).
 > only ever *reduce* (never eliminate) it, stop patching software and put a multimeter on the
 > DRAM power and **termination (VTT ≈ VDDQ/2)** rails.
 
+## Wi-Fi (AP6330 / BCM4330)
+The module is an **AP6330 = Broadcom BCM4330** (SDIO id `0x4330`). It **works out of the box** —
+`armbian-firmware` already ships `brcmfmac4330-sdio.bin` and the board NVRAM (symlink
+`brcmfmac4330-sdio.rockchip,rk3318-box.txt → brcmfmac-ap6330-sdio.txt`). `wlan0` comes up and
+scans fine; it just needs to connect:
+```sh
+nmcli dev wifi connect "<SSID>" password "<password>"   # NM then auto-reconnects on boot
+```
+Two dmesg lines are **cosmetic** and safe to ignore: `no clm_blob available` (slightly limited
+channel list) and `brcmf_p2p_create_p2pdev: timeout … err=-5` (Wi-Fi-Direct iface fails; normal
+station mode is unaffected).
+
+## armbian-config "infinite loading"
+`armbian-config` isn't in apt for this franken-Debian (candidate `none`, even with
+`apt.armbian.com` configured), so it was installed from source (`armbian/configng`, assembled
+with `config-assemble.sh -p`). configng finds its libs relative to `$0`, so the launcher must
+run from its real path — put the small `exec` wrapper at **`/usr/local/bin/armbian-config`**.
+
+The trap we hit: the wrapper content (`exec /opt/configng/bin/armbian-config`) got written into
+**`/opt/configng/bin/armbian-config` itself** — i.e. the real launcher now exec'd *itself* →
+an infinite loop that shows up as endless "loading". Fix:
+```sh
+git -C /opt/configng checkout -- bin/armbian-config   # restore the real launcher
+```
+Never overwrite `/opt/configng/bin/armbian-config`; only `/usr/local/bin/armbian-config` is the wrapper.
+
 ## Practical
 * **One USB port?** You can't watch UART and drive `rkdeveloptool` at the same time. Test by
   flashing to eMMC and reading the UART on a normal reboot, not by `db` + live watch.
-* **Wi-Fi** is 2.4 GHz Broadcom (`brcmfmac`); connect with `nmcli dev wifi connect` or armbian-config.
 
 ---
 
@@ -136,7 +161,32 @@ time-to-crash (regulator thermal shutdown).
 > не усувають) її — припини патчити ПЗ і став мультиметр на живлення DRAM та **термінацію
 > (VTT ≈ VDDQ/2)**.
 
+## Wi-Fi (AP6330 / BCM4330)
+Модуль — **AP6330 = Broadcom BCM4330** (SDIO id `0x4330`). **Працює з коробки** — `armbian-firmware`
+уже містить `brcmfmac4330-sdio.bin` і board-NVRAM (симлінк
+`brcmfmac4330-sdio.rockchip,rk3318-box.txt → brcmfmac-ap6330-sdio.txt`). `wlan0` піднімається й
+сканує; лишається лише підключитися:
+```sh
+nmcli dev wifi connect "<SSID>" password "<пароль>"   # далі NM авто-підключається при завантаженні
+```
+Два рядки dmesg — **косметичні**, ігноруй: `no clm_blob available` (трохи обмежений список каналів) і
+`brcmf_p2p_create_p2pdev: timeout … err=-5` (падає інтерфейс Wi-Fi-Direct; на звичайний station-режим
+не впливає).
+
+## armbian-config «безкінечна загрузка»
+`armbian-config` немає в apt для цього franken-Debian (candidate `none` навіть із налаштованим
+`apt.armbian.com`), тож його ставили з джерел (`armbian/configng`, збірка `config-assemble.sh -p`).
+configng шукає свої lib відносно `$0`, тож лаунчер має запускатися зі свого справжнього шляху —
+клади маленьку `exec`-обгортку в **`/usr/local/bin/armbian-config`**.
+
+Пастка, у яку ми втрапили: вміст обгортки (`exec /opt/configng/bin/armbian-config`) потрапив у
+**сам `/opt/configng/bin/armbian-config`** — тобто справжній лаунчер почав exec-ати *сам себе* →
+нескінченний цикл, який виглядає як вічне «loading». Лік:
+```sh
+git -C /opt/configng checkout -- bin/armbian-config   # відновити справжній лаунчер
+```
+Ніколи не перезаписуй `/opt/configng/bin/armbian-config`; обгортка — лише `/usr/local/bin/armbian-config`.
+
 ## Практичне
 * **Один USB-порт?** UART і `rkdeveloptool` одночасно не тримати. Тестуй прошивкою на eMMC і
   читанням UART при звичайному ребуті, а не `db` + живий перегляд.
-* **Wi-Fi** — 2.4 ГГц Broadcom (`brcmfmac`); підключення `nmcli dev wifi connect` або armbian-config.
