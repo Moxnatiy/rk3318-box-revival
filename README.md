@@ -176,10 +176,19 @@ loaders/      working idbloaders — orig 333 (recovery), DDR 666 & 800, MiniLoa
               full 16 MB loader backup, experimental/ ladder (400…933)
 ddr-blobs/    the RK3328 DDR TPL blobs + frequency-encoding notes (credits inside)
 dtb/          stock & patched rk3318-box.dtb, the CPU-OPP diff, stock Android DTS
+docs/         hardware-and-android.md, notes-and-gotchas.md (detailed bilingual reference)
 scripts/      build_ddr_idbloader.py, enable_cpu_1296_opp.sh, uart_bridge.py, FLASHING.md
 ```
 Deliberately **excluded**: the approaches that didn't work (fresh-built idbloaders that hang,
 the v1.22-400 blob that fails training, db-test loaders) — they live on only as lessons above.
+
+## 📚 Deep-dive documentation
+* [`docs/hardware-and-android.md`](docs/hardware-and-android.md) — full board identity
+  (N5NOVA / `RK322H`), hardware table, the stock-Android story, how we backed it up over
+  `adb root`, and the stock GPT partition map.
+* [`docs/notes-and-gotchas.md`](docs/notes-and-gotchas.md) — every hard-won detail: macOS
+  `rkdeveloptool` build/USB quirks, flashing traps, the DDR-overclock pitfalls, and the full
+  "we blamed software for days but it was a dying regulator" cautionary tale.
 
 ## Credits & references
 * **[hexdump0815/u-boot-misc](https://github.com/hexdump0815/u-boot-misc)** — RK3328 DDR blobs and the 666 MHz freq-hack idea.

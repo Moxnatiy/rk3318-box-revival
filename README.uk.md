@@ -174,10 +174,19 @@ loaders/      робочі idbloader — orig 333 (відновлення), DDR 
               повний бекап 16 МБ, experimental/ драбина (400…933)
 ddr-blobs/    RK3328 DDR TPL-блоби + нотатки про кодування частоти (кредити всередині)
 dtb/          стоковий і патчений rk3318-box.dtb, diff CPU-OPP, стоковий Android DTS
+docs/         hardware-and-android.md, notes-and-gotchas.md (детальна двомовна довідка)
 scripts/      build_ddr_idbloader.py, enable_cpu_1296_opp.sh, uart_bridge.py, FLASHING.md
 ```
 Свідомо **виключено**: підходи, що не спрацювали (свіжозібрані idbloader, які зависають;
 блоб v1.22-400, що не тренується; db-тест лоадери) — вони лишилися лише як уроки вище.
+
+## 📚 Детальні довідники
+* [`docs/hardware-and-android.md`](docs/hardware-and-android.md) — повна ідентифікація плати
+  (N5NOVA / `RK322H`), таблиця заліза, історія стокового Android, як зняли бекап через
+  `adb root`, і стокова GPT-таблиця розділів.
+* [`docs/notes-and-gotchas.md`](docs/notes-and-gotchas.md) — усі здобуті кровʼю деталі: quirks
+  збірки/USB `rkdeveloptool` на macOS, пастки прошивки, підводні камені розгону DDR і повна
+  повчальна історія «днями винили ПЗ, а це був вмираючий регулятор».
 
 ## Кредити та джерела
 * **[hexdump0815/u-boot-misc](https://github.com/hexdump0815/u-boot-misc)** — RK3328 DDR-блоби та ідея freq-хаку на 666 МГц.
